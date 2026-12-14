@@ -1,11 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SPIKEY — Graphic Designer &amp; Creative Portfolio</title>
     <meta name="description" content="I blend visual storytelling with modern code, transforming complex ideas into stunning digital experiences." />
-    <meta name="theme-color" content="#FAF8F4" />
+    <meta name="theme-color" content="#0D0E12" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('spikey-theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta property="og:title" content="SPIKEY — Graphic Designer &amp; Creative Portfolio" />
     <meta property="og:description" content="I blend visual storytelling with modern code, transforming complex ideas into stunning digital experiences." />
     <meta property="og:type" content="website" />

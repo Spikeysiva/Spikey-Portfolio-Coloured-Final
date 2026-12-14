@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUp, Volume2, VolumeX } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { Navbar, RoutePath } from "./components/Navbar";
 import { FloatingDock } from "./components/FloatingDock";
@@ -15,9 +14,17 @@ import { ProjectsPage } from "./components/ProjectsPage";
 import { AboutPage } from "./components/AboutPage";
 import { PlaygroundPage } from "./components/PlaygroundPage";
 import { CaseStudyModal, CollaborateModal, ShowreelModal } from "./components/Modals";
+import { StudioFooter } from "./components/StudioFooter";
+import { GooeyScrollRail } from "./components/GooeyScrollRail";
+import { FollowMeRail } from "./components/FollowMeRail";
 import { PortfolioProject } from "./data/portfolioData";
 import { isSoundEnabled, playClick, setSoundEnabled } from "./utils/sound";
-import { ATMOSPHERES, AtmosphereId } from "./utils/theme";
+import {
+  ATMOSPHERE_LIST,
+  AtmosphereId,
+  AtmosphereTheme,
+  createCustomAtmosphere,
+} from "./utils/theme";
 
 function normalizeRoute(pathname: string): RoutePath {
   if (pathname === "/about") return "/about";
@@ -34,12 +41,37 @@ export default function App() {
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isLoading, setIsLoading] = useState(true);
+  const [atmospheres, setAtmospheres] = useState<AtmosphereTheme[]>(ATMOSPHERE_LIST);
   const [atmosphereId, setAtmosphereId] = useState<AtmosphereId>("solar");
   const [themeMode, setThemeMode] = useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "light";
-    return window.localStorage.getItem("spikey-theme") === "dark" ? "dark" : "light";
+    if (typeof window === "undefined") return "dark";
+    return window.localStorage.getItem("spikey-theme") === "light" ? "light" : "dark";
   });
-  const atmosphere = ATMOSPHERES[atmosphereId];
+  const atmosphere = atmospheres.find((a) => a.id === atmosphereId) ?? atmospheres[0];
+
+  const handleAddAtmosphere = (hex: string, customLabel?: string) => {
+    const normalized = hex.toUpperCase();
+    const presetMatch = ATMOSPHERE_LIST.find((a) => a.primary.toUpperCase() === normalized);
+    if (presetMatch) {
+      setAtmosphereId(presetMatch.id);
+      return;
+    }
+    const nextTheme = createCustomAtmosphere(normalized, customLabel);
+    setAtmospheres((prev) => {
+      const withoutCustom = prev.filter((a) => a.id !== "custom");
+      return [...withoutCustom, nextTheme];
+    });
+    setAtmosphereId("custom");
+  };
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--accent-primary", atmosphere.primary);
+    root.style.setProperty("--accent-on-primary", atmosphere.onPrimary);
+    root.style.setProperty("--accent-secondary", atmosphere.secondary);
+    root.style.setProperty("--accent-highlight", atmosphere.highlight);
+    root.style.setProperty("--accent-soft", atmosphere.softTint);
+  }, [atmosphere]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -143,12 +175,14 @@ export default function App() {
               onOpenShowreel={() => setShowreelOpen(true)}
             />
           ) : route === "/playground" ? (
-            <PlaygroundPage onCollaborate={() => openCollaborate()} />
+            <PlaygroundPage atmosphere={atmosphere} onCollaborate={() => openCollaborate()} />
           ) : (
             <>
               <HeroSection
                 atmosphere={atmosphere}
+                atmospheres={atmospheres}
                 onChangeAtmosphere={setAtmosphereId}
+                onAddAtmosphere={handleAddAtmosphere}
                 onCollaborate={() => openCollaborate()}
                 onGoAbout={() => navigate("/about")}
                 onExploreWork={() => {
@@ -171,98 +205,26 @@ export default function App() {
           )}
         </main>
 
-        {/* Architectural Dark Obsidian Footer */}
-        <footer className="w-full bg-[#111215] text-[#FFFDF7] border-t border-white/10 pb-24">
-          <div className="max-w-[1220px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 pb-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-12 border-b border-white/10"
-            >
-              <div className="lg:col-span-7">
-                <p className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-white/45">
-                  END OF PAGE / START OF SOMETHING
-                </p>
-                <h2 className="font-display text-5xl sm:text-6xl lg:text-[68px] text-[#FFFBF5] tracking-[-0.04em] leading-none mt-3">
-                  Say hello.
-                </h2>
-                <p className="text-sm sm:text-base text-white/65 mt-4 max-w-[44ch]">
-                  Good ideas deserve good design. Let&apos;s make something worth remembering.
-                </p>
-              </div>
-
-              <div className="lg:col-span-5 flex lg:justify-end">
-                {/* Acid Lime "Good things start here." card matching video 00:33 */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => openCollaborate()}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openCollaborate();
-                    }
-                  }}
-                  className="w-full max-w-[340px] rounded-2xl text-[#111215] p-5 border-2 border-[#111215] rotate-[1.5deg] hover:rotate-0 transition-all duration-300 cursor-pointer"
-                  style={{ backgroundColor: "var(--accent-highlight)" }}
-                >
-                  <div className="flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.12em]">
-                    <span>✦ AVAILABLE FOR PROJECTS</span>
-                    <span aria-hidden="true">✳</span>
-                  </div>
-                  <div className="font-display text-2xl sm:text-3xl tracking-tight leading-tight mt-4">
-                    Good things
-                    <br />
-                    start here.
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-[#111215]/15 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#111215]/75">
-                    CHENNAI · WORLDWIDE
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-white/55">
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg text-[#FFFDF7]">
-                  spikey<span style={{ color: "var(--accent-primary)" }} className="ml-0.5 font-normal">•</span>
-                </span>
-                <span className="font-mono-ui text-[10px] uppercase tracking-wider">
-                  © 2026 SPIKEY · DESIGN IN MOTION
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  data-sound-custom="true"
-                  onClick={toggleSound}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 font-mono-ui text-[10px] text-white/75 hover:border-[#C8F542] hover:text-[#C8F542] transition-colors cursor-pointer"
-                >
-                  {soundOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-                  <span>Sound {soundOn ? "On" : "Muted"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="inline-flex items-center gap-1.5 font-mono-ui text-[10px] uppercase tracking-wider text-white/75 hover:text-[#C8F542] transition-colors cursor-pointer"
-                >
-                  <span>Back to top</span>
-                  <ArrowUp className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <StudioFooter
+          activePath={route}
+          onNavigate={navigate}
+          onCollaborate={() => openCollaborate()}
+          onOpenShowreel={() => setShowreelOpen(true)}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+          themeMode={themeMode}
+          onToggleTheme={toggleTheme}
+          atmosphere={atmosphere}
+        />
 
         <FloatingDock
           activePath={route}
           onNavigate={navigate}
           onOpenCollaborate={() => openCollaborate()}
         />
+
+        <FollowMeRail />
+        <GooeyScrollRail activePath={route} />
 
         <CaseStudyModal
           project={selectedProject}

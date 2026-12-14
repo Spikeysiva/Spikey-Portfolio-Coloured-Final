@@ -45,13 +45,13 @@ const ModalShell: React.FC<ModalShellProps> = ({
       className="fixed inset-0 z-50 bg-[#111215]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        className={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#111215] dark:border-white/25 bg-[#FAF8F4] dark:bg-[#171A23] text-[#111215] dark:text-[#FAF8F4] p-6 sm:p-8 shadow-[10px_10px_0_#111215] dark:shadow-[10px_10px_0_rgba(200,245,66,0.3)]`}
+        className={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#111215] dark:border-white/25 bg-[#FAF8F4] dark:bg-[#171A23] text-[#111215] dark:text-[#FAF8F4] p-6 sm:p-8 shadow-[10px_10px_0_#111215] dark:shadow-[10px_10px_0_var(--accent-highlight)]`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white dark:bg-[#222634] hover:bg-[#C8F542] dark:hover:bg-[#C8F542] text-[#111215] dark:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] dark:border-white/25 flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white dark:bg-[#222634] hover:bg-[var(--accent-highlight)] dark:hover:bg-[var(--accent-highlight)] text-[#111215] dark:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] dark:border-white/25 flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -102,7 +102,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({
             )}
 
             <div className="absolute top-3.5 left-3.5 rounded-full bg-[#111215]/90 px-3.5 py-1 font-mono-ui text-[11px] text-[#FAF8F4] flex items-center gap-2">
-              <span className="text-[#C8F542]">{project.category}</span>
+              <span className="text-[var(--accent-highlight)]">{project.category}</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{project.year}</span>
             </div>
@@ -114,7 +114,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({
           >
             {project.title}
           </h2>
-          <p className="text-sm font-semibold text-[#FF4820] mt-1">{project.subtitle}</p>
+          <p className="text-sm font-semibold text-[var(--accent-primary)] mt-1">{project.subtitle}</p>
 
           {(project.client || project.duration) && (
             <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6767] dark:text-[#A4A8B4] font-mono-ui mt-3">
@@ -142,7 +142,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({
                   key={item}
                   className="rounded-xl border border-[#111215]/15 dark:border-white/15 bg-white dark:bg-[#1E222E] px-3.5 py-2.5 text-xs font-medium text-[#111215] dark:text-[#FAF8F4] flex items-center gap-2"
                 >
-                  <span className="text-[#FF4820]" aria-hidden="true">
+                  <span className="text-[var(--accent-primary)]" aria-hidden="true">
                     ✦
                   </span>
                   <span>{item}</span>
@@ -159,7 +159,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({
                 onClose();
                 onStartSimilar(cat);
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#C8F542] hover:bg-[#111215] dark:hover:bg-[#FFFDF7] text-[#111215] hover:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] font-bold text-sm px-6 py-3 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-highlight)] hover:bg-[#111215] dark:hover:bg-[#FFFDF7] text-[#111215] hover:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] font-bold text-sm px-6 py-3 transition-colors cursor-pointer"
             >
               Start a Similar Project
               <ArrowRight className="w-4 h-4" />
@@ -246,7 +246,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
       titleId="collaborate-title"
     >
       <div>
-        <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#FF4820]">
+        <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[var(--accent-primary)]">
           ✳ Project Enquiry
         </p>
         <h2
@@ -260,8 +260,8 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
         </p>
 
         {submitted ? (
-          <div className="mt-6 rounded-2xl border-2 border-[#111215] bg-[#FFEBE4] p-6 text-center text-[#111215]">
-            <div className="w-12 h-12 rounded-full bg-[#C8F542] border border-[#111215] text-[#111215] flex items-center justify-center mx-auto mb-3">
+          <div className="mt-6 rounded-2xl border-2 border-[#111215] bg-[#FFFDF7] p-6 text-center text-[#111215]" style={{ backgroundColor: "color-mix(in srgb, var(--accent-soft) 88%, #FFFDF7)" }}>
+            <div className="w-12 h-12 rounded-full bg-[var(--accent-highlight)] border border-[#111215] text-[#111215] flex items-center justify-center mx-auto mb-3">
               <Check className="w-6 h-6" />
             </div>
             <h3 className="font-display text-lg text-[#111215]">Brief Ready to Send</h3>
@@ -273,7 +273,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
             <div className="flex flex-wrap justify-center gap-3 mt-5">
               <a
                 href={mailtoHref}
-                className="inline-flex items-center gap-2 rounded-full bg-[#111215] hover:bg-[#C8F542] text-[#FAF8F4] hover:text-[#111215] border border-[#111215] font-bold text-xs sm:text-sm px-6 py-2.5 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#111215] hover:bg-[var(--accent-highlight)] text-[#FAF8F4] hover:text-[#111215] border border-[#111215] font-bold text-xs sm:text-sm px-6 py-2.5 transition-colors"
               >
                 <Mail className="w-4 h-4" />
                 Open in Mail App
@@ -305,7 +305,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Arjun Kumar"
-                  className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[#C8F542] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors"
+                  className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[var(--accent-highlight)] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors"
                 />
               </div>
               <div>
@@ -317,7 +317,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[#C8F542] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors"
+                  className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[var(--accent-highlight)] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -329,7 +329,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
               <select
                 value={service}
                 onChange={(e) => setService(e.target.value)}
-                className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[#C8F542] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] outline-none transition-colors"
+                className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[var(--accent-highlight)] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] outline-none transition-colors"
               >
                 {SERVICE_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -348,19 +348,19 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
                 value={brief}
                 onChange={(e) => setBrief(e.target.value)}
                 placeholder="Goals, timeline, deliverables, or links..."
-                className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[#C8F542] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors resize-y"
+                className="w-full rounded-xl bg-white dark:bg-[#1E222E] border border-[#111215]/20 dark:border-white/20 focus:border-[#111215] dark:focus:border-[var(--accent-highlight)] px-3.5 py-2.5 text-sm text-[#111215] dark:text-[#FAF8F4] placeholder:text-[#827C78]/60 dark:placeholder:text-[#A4A8B4]/50 outline-none transition-colors resize-y"
               />
             </div>
 
             {errorMsg && (
-              <p role="alert" className="text-xs font-medium text-[#FF4820]">
+              <p role="alert" className="text-xs font-medium text-[var(--accent-primary)]">
                 {errorMsg}
               </p>
             )}
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C8F542] hover:bg-[#111215] dark:hover:bg-[#FFFDF7] text-[#111215] hover:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] font-bold text-sm py-3 px-6 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-highlight)] hover:bg-[#111215] dark:hover:bg-[#FFFDF7] text-[#111215] hover:text-[#FAF8F4] dark:hover:text-[#111215] border border-[#111215] font-bold text-sm py-3 px-6 transition-colors cursor-pointer"
             >
               Prepare Project Brief
               <ArrowRight className="w-4 h-4" />
@@ -373,7 +373,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
             Direct email:{" "}
             <a
               href={`mailto:${STUDIO_EMAIL}`}
-              className="text-[#111215] dark:text-[#FAF8F4] font-medium hover:text-[#FF4820] underline underline-offset-2"
+              className="text-[#111215] dark:text-[#FAF8F4] font-medium hover:text-[var(--accent-primary)] underline underline-offset-2"
             >
               {STUDIO_EMAIL}
             </a>
@@ -381,7 +381,7 @@ export const CollaborateModal: React.FC<CollaborateModalProps> = ({
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#111215]/20 dark:border-white/20 bg-white dark:bg-[#1E222E] hover:border-[#111215] dark:hover:border-[#C8F542] px-3 py-1.5 text-xs text-[#111215] dark:text-[#FAF8F4] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#111215]/20 dark:border-white/20 bg-white dark:bg-[#1E222E] hover:border-[#111215] dark:hover:border-[var(--accent-highlight)] px-3 py-1.5 text-xs text-[#111215] dark:text-[#FAF8F4] cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? "Copied" : "Copy email"}
@@ -428,7 +428,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({ open, onClose, onH
       titleId="showreel-title"
     >
       <div>
-        <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#FF4820]">
+        <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[var(--accent-primary)]">
           Studio Showreel · 2024–2026
         </p>
         <h2
@@ -452,7 +452,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({ open, onClose, onH
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#C8F542] hover:bg-white text-[#111215] font-bold text-xs px-4 py-2 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-highlight)] hover:bg-white text-[#111215] font-bold text-xs px-4 py-2 transition-colors cursor-pointer"
               >
                 {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 {playing ? "Pause Reel" : "Play Reel"}
@@ -466,7 +466,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({ open, onClose, onH
                     onClick={() => setChapterIdx(idx)}
                     className={`px-2.5 py-1 rounded-full font-mono-ui text-[11px] transition-colors cursor-pointer ${
                       idx === chapterIdx
-                        ? "bg-[#C8F542] text-[#111215] font-bold"
+                        ? "bg-[var(--accent-highlight)] text-[#111215] font-bold"
                         : "bg-white/15 text-white/80 hover:bg-white/25"
                     }`}
                   >
@@ -488,7 +488,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({ open, onClose, onH
               onClose();
               onHire();
             }}
-            className="inline-flex items-center gap-2 rounded-full bg-[#111215] dark:bg-[#FFFDF7] hover:bg-[#C8F542] dark:hover:bg-[#C8F542] text-[#FAF8F4] dark:text-[#111215] hover:text-[#111215] border border-[#111215] font-bold text-xs sm:text-sm px-6 py-2.5 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#111215] dark:bg-[#FFFDF7] hover:bg-[var(--accent-highlight)] dark:hover:bg-[var(--accent-highlight)] text-[#FAF8F4] dark:text-[#111215] hover:text-[#111215] border border-[#111215] font-bold text-xs sm:text-sm px-6 py-2.5 transition-colors cursor-pointer"
           >
             Hire for Motion &amp; Video
             <ArrowRight className="w-4 h-4" />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import { motion, useScroll, useSpring } from "motion/react";
 import { ToolTileIcon } from "./ToolLogos";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export type RoutePath = "/" | "/about" | "/projects" | "/playground";
 
@@ -29,7 +29,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showTools, setShowTools] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28 });
-  const isDark = themeMode === "dark";
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -45,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => onNavigate("/")}
-          className="font-display text-2xl sm:text-[26px] tracking-[-0.04em] text-[#111215] dark:text-[#FAF8F4] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4820]"
+          className="font-display text-2xl sm:text-[26px] tracking-[-0.04em] text-[#111215] dark:text-[#FAF8F4] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
         >
           <span>spikey</span>
           <span
@@ -55,18 +54,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </button>
 
-        {/* Right Controls: Theme Mode Switcher + Compact Studio Stack Pill */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-            title={`Switch to ${isDark ? "light" : "dark"} mode`}
-            className="h-10 px-3 rounded-xl border border-[#111215]/16 dark:border-white/18 bg-white dark:bg-[#171A23] text-[#111215] dark:text-[#FAF8F4] hover:border-[#111215]/50 dark:hover:border-[#C8F542] hover:bg-[var(--accent-highlight)] dark:hover:bg-[#C8F542] dark:hover:text-[#111215] shadow-[0_2px_10px_rgba(17,18,21,0.04)] transition-colors cursor-pointer inline-flex items-center gap-1.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider"
-          >
-            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
-          </button>
+        {/* Right Controls: Animated Day/Night Theme Switch + Compact Studio Stack Pill */}
+        <div className="flex items-center gap-3 shrink-0">
+          <ThemeSwitch themeMode={themeMode} onToggle={onToggleTheme} size="md" />
 
           <button
             type="button"

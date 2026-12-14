@@ -23,7 +23,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
 }) => {
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3 w-full max-w-fit pointer-events-none">
-      <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rounded-full border-2 border-[#111215] dark:border-white/25 bg-[#FFFDF7]/95 dark:bg-[#171A23]/95 backdrop-blur-md p-1.5 shadow-[5px_5px_0_#111215] dark:shadow-[5px_5px_0_rgba(200,245,66,0.35)] transition-colors duration-200">
+      <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rounded-full border-2 border-[#111215] dark:border-white/25 bg-[#FFFDF7]/95 dark:bg-[#171A23]/95 backdrop-blur-md p-1.5 shadow-[5px_5px_0_#111215] dark:shadow-[5px_5px_0_var(--accent-highlight)] transition-colors duration-200">
         {/* Tactile Bottom Route Switcher Matching Website Paper & Border Style */}
         <nav aria-label="Bottom studio menu" className="flex items-center gap-1">
           {DOCK_ITEMS.map((item) => {
@@ -35,7 +35,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                 onClick={() => onNavigate(item.path)}
                 aria-current={isActive ? "page" : undefined}
                 aria-label={item.label}
-                className={`relative px-3 sm:px-4 py-2 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4820] ${
+                className={`relative px-3 sm:px-4 py-2 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
                   isActive
                     ? "text-[#111215]"
                     : "text-[#5A5D66] dark:text-[#A4A8B4] hover:text-[#111215] dark:hover:text-[#FAF8F4]"
@@ -68,7 +68,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
         <button
           type="button"
           onClick={onOpenCollaborate}
-          className="px-3.5 sm:px-4 py-2 rounded-full border-[1.5px] border-[#111215] dark:border-white/20 font-semibold text-xs inline-flex items-center gap-2 shadow-[2px_2px_0_#111215] transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4820]"
+          className="px-3.5 sm:px-4 py-2 rounded-full border-[1.5px] border-[#111215] dark:border-white/20 font-semibold text-xs inline-flex items-center gap-2 shadow-[2px_2px_0_#111215] transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
           style={{
             backgroundColor: "var(--accent-primary)",
             color: "var(--accent-on-primary)",
