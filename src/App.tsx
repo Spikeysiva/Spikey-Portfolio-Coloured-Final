@@ -5,7 +5,9 @@ import { LoadingScreen } from "./components/LoadingScreen";
 import { Navbar, RoutePath } from "./components/Navbar";
 import { FloatingDock } from "./components/FloatingDock";
 import { HeroSection } from "./components/HeroSection";
+import { MarqueeRibbon } from "./components/MarqueeRibbon";
 import { AboutCanvasSection } from "./components/AboutCanvasSection";
+import { BrandNeedsTicket } from "./components/BrandNeedsTicket";
 import { FeaturedCarousel } from "./components/FeaturedCarousel";
 import { ProcessSection } from "./components/ProcessSection";
 import { FaqAndCtaSection } from "./components/FaqAndCtaSection";
@@ -15,6 +17,7 @@ import { PlaygroundPage } from "./components/PlaygroundPage";
 import { CaseStudyModal, CollaborateModal, ShowreelModal } from "./components/Modals";
 import { PortfolioProject } from "./data/portfolioData";
 import { isSoundEnabled, playClick, setSoundEnabled } from "./utils/sound";
+import { ATMOSPHERES, AtmosphereId } from "./utils/theme";
 
 function normalizeRoute(pathname: string): RoutePath {
   if (pathname === "/about") return "/about";
@@ -31,6 +34,27 @@ export default function App() {
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isLoading, setIsLoading] = useState(true);
+  const [atmosphereId, setAtmosphereId] = useState<AtmosphereId>("solar");
+  const [themeMode, setThemeMode] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    return window.localStorage.getItem("spikey-theme") === "dark" ? "dark" : "light";
+  });
+  const atmosphere = ATMOSPHERES[atmosphereId];
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const isDark = themeMode === "dark";
+    root.classList.toggle("dark", isDark);
+    try {
+      window.localStorage.setItem("spikey-theme", themeMode);
+    } catch {
+      // Ignore storage failures
+    }
+    const metaTheme = document.querySelector("meta[name='theme-color']");
+    if (metaTheme) {
+      metaTheme.setAttribute("content", isDark ? "#0D0E12" : "#FAF8F4");
+    }
+  }, [themeMode]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -72,16 +96,39 @@ export default function App() {
     if (next) playClick();
   };
 
+  const toggleTheme = () => {
+    setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>
-        {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
+        {isLoading && (
+          <LoadingScreen
+            onComplete={() => setIsLoading(false)}
+            themeMode={themeMode}
+            onToggleTheme={toggleTheme}
+          />
+        )}
       </AnimatePresence>
-      <div className="relative min-h-screen bg-[#FFF4F7] text-[#0F0F0F] flex flex-col">
+      <div
+        className="relative min-h-screen bg-[#FAF8F4] dark:bg-[#0D0E12] text-[#111215] dark:text-[#FAF8F4] flex flex-col transition-colors duration-200"
+        style={
+          {
+            "--accent-primary": atmosphere.primary,
+            "--accent-on-primary": atmosphere.onPrimary,
+            "--accent-secondary": atmosphere.secondary,
+            "--accent-highlight": atmosphere.highlight,
+            "--accent-soft": atmosphere.softTint,
+          } as React.CSSProperties
+        }
+      >
         <Navbar
           activePath={route}
           onNavigate={navigate}
           onOpenShowreel={() => setShowreelOpen(true)}
+          themeMode={themeMode}
+          onToggleTheme={toggleTheme}
         />
 
         <main className="flex-1">
@@ -100,6 +147,8 @@ export default function App() {
           ) : (
             <>
               <HeroSection
+                atmosphere={atmosphere}
+                onChangeAtmosphere={setAtmosphereId}
                 onCollaborate={() => openCollaborate()}
                 onGoAbout={() => navigate("/about")}
                 onExploreWork={() => {
@@ -109,19 +158,21 @@ export default function App() {
                 }}
                 onOpenShowreel={() => setShowreelOpen(true)}
               />
+              <MarqueeRibbon />
               <AboutCanvasSection onGoAbout={() => navigate("/about")} />
+              <BrandNeedsTicket onSelectService={(service) => openCollaborate(service)} />
               <FeaturedCarousel
                 onOpenProject={(project) => setSelectedProject(project)}
                 onViewAll={() => navigate("/projects")}
               />
-              <ProcessSection onCollaborate={() => openCollaborate()} />
+              <ProcessSection onCollaborate={(service) => openCollaborate(service)} />
               <FaqAndCtaSection onCollaborate={() => openCollaborate()} />
             </>
           )}
         </main>
 
-        {/* Mavvi-Style Dark Obsidian Footer with Acid Lime Card (video 00:32-00:34) */}
-        <footer className="w-full bg-[#0F0F0F] text-[#FFFBF5] border-t border-white/10 pb-24">
+        {/* Architectural Dark Obsidian Footer */}
+        <footer className="w-full bg-[#111215] text-[#FFFDF7] border-t border-white/10 pb-24">
           <div className="max-w-[1220px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 pb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -154,7 +205,8 @@ export default function App() {
                       openCollaborate();
                     }
                   }}
-                  className="w-full max-w-[340px] rounded-2xl bg-[#DDF35B] text-[#0F0F0F] p-5 border-2 border-[#0F0F0F] rotate-[1.5deg] hover:rotate-0 transition-transform cursor-pointer"
+                  className="w-full max-w-[340px] rounded-2xl text-[#111215] p-5 border-2 border-[#111215] rotate-[1.5deg] hover:rotate-0 transition-all duration-300 cursor-pointer"
+                  style={{ backgroundColor: "var(--accent-highlight)" }}
                 >
                   <div className="flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.12em]">
                     <span>✦ AVAILABLE FOR PROJECTS</span>
@@ -165,7 +217,7 @@ export default function App() {
                     <br />
                     start here.
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#0F0F0F]/15 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#0F0F0F]/75">
+                  <div className="mt-4 pt-3 border-t border-[#111215]/15 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#111215]/75">
                     CHENNAI · WORLDWIDE
                   </div>
                 </div>
@@ -174,8 +226,8 @@ export default function App() {
 
             <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-white/55">
               <div className="flex items-center gap-4">
-                <span className="font-display text-lg text-[#FFFBF5]">
-                  spikey<span className="font-normal">✳</span>
+                <span className="font-display text-lg text-[#FFFDF7]">
+                  spikey<span style={{ color: "var(--accent-primary)" }} className="ml-0.5 font-normal">•</span>
                 </span>
                 <span className="font-mono-ui text-[10px] uppercase tracking-wider">
                   © 2026 SPIKEY · DESIGN IN MOTION
@@ -187,7 +239,7 @@ export default function App() {
                   type="button"
                   data-sound-custom="true"
                   onClick={toggleSound}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 font-mono-ui text-[10px] text-white/75 hover:border-[#DDF35B] hover:text-[#DDF35B] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 font-mono-ui text-[10px] text-white/75 hover:border-[#C8F542] hover:text-[#C8F542] transition-colors cursor-pointer"
                 >
                   {soundOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
                   <span>Sound {soundOn ? "On" : "Muted"}</span>
@@ -196,7 +248,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="inline-flex items-center gap-1.5 font-mono-ui text-[10px] uppercase tracking-wider text-white/75 hover:text-[#DDF35B] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-mono-ui text-[10px] uppercase tracking-wider text-white/75 hover:text-[#C8F542] transition-colors cursor-pointer"
                 >
                   <span>Back to top</span>
                   <ArrowUp className="w-3 h-3" />

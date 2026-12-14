@@ -1,26 +1,35 @@
 import React, { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import { motion, useScroll, useSpring } from "motion/react";
 import { ToolTileIcon } from "./ToolLogos";
 
 export type RoutePath = "/" | "/about" | "/projects" | "/playground";
 
 interface NavbarProps {
-  activePath: RoutePath;
+  activePath?: RoutePath;
   onNavigate: (path: RoutePath) => void;
   onOpenShowreel: () => void;
+  themeMode: "light" | "dark";
+  onToggleTheme: () => void;
 }
 
 const TOOL_BADGES = [
   { slug: "illustrator", name: "Illustrator", bg: "#2B1805", color: "#FF9A00" },
   { slug: "photoshop", name: "Photoshop", bg: "#091B30", color: "#38BDF8" },
   { slug: "after-effects", name: "After Effects", bg: "#141038", color: "#A78BFA" },
-  { slug: "premiere-pro", name: "Premiere Pro", bg: "#240F2E", color: "#FF4D9D" },
+  { slug: "premiere-pro", name: "Premiere Pro", bg: "#240F2E", color: "#FF4820" },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenShowreel,
+  themeMode,
+  onToggleTheme,
 }) => {
   const [showTools, setShowTools] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28 });
+  const isDark = themeMode === "dark";
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -30,38 +39,56 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   return (
-    <header className="w-full bg-[#FFF4F7]/90 backdrop-blur-sm border-b border-[#0F0F0F]/8">
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
-        {/* Left Wordmark matching mavvi✳ */}
+    <header className="sticky top-0 z-40 w-full bg-[#FAF8F4]/90 dark:bg-[#0D0E12]/90 backdrop-blur-md border-b border-[#111215]/8 dark:border-white/12 transition-colors duration-200">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-18 flex items-center justify-between gap-4">
+        {/* Clean Brand Wordmark (top nav menu removed — navigation lives in bottom dock) */}
         <button
           type="button"
           onClick={() => onNavigate("/")}
-          className="font-display text-2xl sm:text-[26px] tracking-[-0.04em] text-[#0F0F0F] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F0F0F]"
+          className="font-display text-2xl sm:text-[26px] tracking-[-0.04em] text-[#111215] dark:text-[#FAF8F4] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4820]"
         >
           <span>spikey</span>
-          <span className="text-[#0F0F0F] font-normal text-xl">✳</span>
+          <span
+            aria-hidden="true"
+            className="inline-block w-2 h-2 rounded-full transition-colors duration-300 translate-y-[1px]"
+            style={{ backgroundColor: "var(--accent-primary)" }}
+          />
         </button>
 
-        {/* Right Interactive Flipping Toolkit Badge matching video top-right card */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right Controls: Theme Mode Switcher + Compact Studio Stack Pill */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+            title={`Switch to ${isDark ? "light" : "dark"} mode`}
+            className="h-10 px-3 rounded-xl border border-[#111215]/16 dark:border-white/18 bg-white dark:bg-[#171A23] text-[#111215] dark:text-[#FAF8F4] hover:border-[#111215]/50 dark:hover:border-[#C8F542] hover:bg-[var(--accent-highlight)] dark:hover:bg-[#C8F542] dark:hover:text-[#111215] shadow-[0_2px_10px_rgba(17,18,21,0.04)] transition-colors cursor-pointer inline-flex items-center gap-1.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider"
+          >
+            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setShowTools((prev) => !prev)}
             onDoubleClick={onOpenShowreel}
-            title="Click to flip studio card"
-            className="rounded-xl border border-[#0F0F0F]/20 bg-white px-3.5 py-2 shadow-[0_2px_8px_rgba(15,15,15,0.04)] hover:border-[#0F0F0F] transition-all cursor-pointer flex items-center gap-3 min-w-[210px] sm:min-w-[238px] justify-between"
+            title="Click to toggle studio stack"
+            className="rounded-xl border border-[#111215]/14 dark:border-white/18 bg-white dark:bg-[#171A23] px-3.5 py-2 shadow-[0_2px_10px_rgba(17,18,21,0.04)] hover:border-[#111215]/40 dark:hover:border-white/35 transition-all cursor-pointer flex items-center gap-3 min-w-[172px] sm:min-w-[220px] justify-between"
           >
             {!showTools ? (
               <>
-                <span className="w-6 h-6 rounded-md bg-[#DDF35B] border border-[#0F0F0F] flex items-center justify-center font-mono-ui text-[11px] font-bold text-[#0F0F0F] shrink-0">
+                <span
+                  className="w-6 h-6 rounded-md border border-[#111215] flex items-center justify-center font-mono-ui text-[11px] font-bold text-[#111215] shrink-0 transition-colors duration-300"
+                  style={{ backgroundColor: "var(--accent-highlight)" }}
+                >
                   S
                 </span>
                 <div className="text-left leading-tight">
-                  <div className="font-mono-ui text-[11px] font-semibold text-[#0F0F0F]">
+                  <div className="font-mono-ui text-[11px] font-semibold text-[#111215] dark:text-[#FAF8F4]">
                     spikey.portfolio
                   </div>
-                  <div className="font-mono-ui text-[9px] uppercase tracking-[0.12em] text-[#827C78]">
-                    INDEPENDENT DESIGN / 2026
+                  <div className="font-mono-ui text-[9px] uppercase tracking-[0.12em] text-[#5A5D66] dark:text-[#A4A8B4]">
+                    STUDIO · 2026
                   </div>
                 </div>
               </>
@@ -71,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {TOOL_BADGES.map((tool) => (
                     <span
                       key={tool.slug}
-                      className="w-6 h-6 rounded-md flex items-center justify-center border border-[#0F0F0F]/15"
+                      className="w-6 h-6 rounded-md flex items-center justify-center border border-[#111215]/15 dark:border-white/15"
                       style={{ backgroundColor: tool.bg }}
                     >
                       <ToolTileIcon
@@ -84,14 +111,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </span>
                   ))}
                 </div>
-                <span className="font-mono-ui text-[9px] font-bold uppercase tracking-wider text-[#0F0F0F] whitespace-nowrap">
-                  ✳ TOOLKIT
+                <span className="font-mono-ui text-[9px] font-bold uppercase tracking-wider text-[#111215] dark:text-[#FAF8F4] whitespace-nowrap">
+                  LIVE STACK
                 </span>
               </div>
             )}
           </button>
         </div>
       </div>
+
+      {/* Scroll-linked progress bar */}
+      <motion.div
+        aria-hidden="true"
+        className="h-[2.5px] w-full origin-left"
+        style={{
+          scaleX,
+          background:
+            "linear-gradient(90deg, var(--accent-primary), var(--accent-highlight), var(--accent-secondary))",
+        }}
+      />
     </header>
   );
 };

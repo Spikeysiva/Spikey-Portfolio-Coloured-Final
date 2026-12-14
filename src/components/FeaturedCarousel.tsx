@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Play } from "lucide-react";
-import { motion, useInView, useScroll, useTransform } from "motion/react";
+import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { motion, useInView, useScroll, useSpring, useTransform } from "motion/react";
 import { FEATURED_PROJECTS, PortfolioProject } from "../data/portfolioData";
 import { ArtworkSvg } from "./ArtworkSvg";
 import { playHover } from "../utils/sound";
@@ -10,44 +10,40 @@ interface FeaturedCarouselProps {
   onViewAll: () => void;
 }
 
-const FOLDER_THEMES = [
-  { shell: "#FF4D9D", tabText: "#0F0F0F", pillA: "#FFC9E2", pillB: "#DDF35B", tabAlign: "justify-start" },
-  { shell: "#DDF35B", tabText: "#0F0F0F", pillA: "#FFC9E2", pillB: "#A9E6FF", tabAlign: "sm:pl-44" },
-  { shell: "#A9E6FF", tabText: "#0F0F0F", pillA: "#DDF35B", pillB: "#FFC9E2", tabAlign: "sm:pl-80" },
-  { shell: "#FF4D9D", tabText: "#0F0F0F", pillA: "#A9E6FF", pillB: "#DDF35B", tabAlign: "justify-end" },
-  { shell: "#DDF35B", tabText: "#0F0F0F", pillA: "#FFC9E2", pillB: "#A9E6FF", tabAlign: "sm:pl-36" },
-];
-
 const PROJECT_STATS = [
   {
     value: "80+",
     target: 80,
     suffix: "+",
-    color: "#DDF35B",
+    color: "#C8F542",
+    textColor: "#111215",
     title: "Projects shipped",
-    sub: "Clear, cohesive brand & digital work",
+    sub: "Clear, cohesive brand & print work",
   },
   {
-    value: "12",
-    target: 12,
+    value: "11",
+    target: 11,
     suffix: "",
-    color: "#FF4D9D",
-    title: "Creative disciplines",
-    sub: "Identity, packaging, motion & code",
+    color: "#FF4820",
+    textColor: "#FFFDF7",
+    title: "Creative services",
+    sub: "Identity, packaging, catalogs & motion",
   },
   {
     value: "5+",
     target: 5,
     suffix: "+",
     color: "#A9E6FF",
+    textColor: "#111215",
     title: "Years of studio craft",
-    sub: "From print pre-press to 4K reels",
+    sub: "From CMYK print to 4K reels",
   },
   {
     value: "24h",
     target: 24,
     suffix: "h",
-    color: "#FF4D9D",
+    color: "#1D4ED8",
+    textColor: "#FFFDF7",
     title: "Brief response window",
     sub: "Direct creative collaboration",
   },
@@ -57,7 +53,8 @@ const AnimatedStatNumber: React.FC<{
   target: number;
   suffix: string;
   color: string;
-}> = ({ target, suffix, color }) => {
+  textColor: string;
+}> = ({ target, suffix, color, textColor }) => {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const [display, setDisplay] = useState(target);
@@ -88,8 +85,8 @@ const AnimatedStatNumber: React.FC<{
   return (
     <div
       ref={ref}
-      className="inline-block rounded-xl border-2 border-[#0F0F0F] px-3.5 py-1 font-display text-3xl sm:text-4xl tracking-[-0.04em] tabular-nums text-[#0F0F0F] shadow-[2px_2px_0_#0F0F0F]"
-      style={{ backgroundColor: color }}
+      className="inline-block rounded-xl border-2 border-[#111215] px-3.5 py-1 font-display text-3xl sm:text-4xl tracking-[-0.04em] tabular-nums shadow-[2px_2px_0_#111215]"
+      style={{ backgroundColor: color, color: textColor }}
     >
       {display}
       {suffix}
@@ -97,150 +94,275 @@ const AnimatedStatNumber: React.FC<{
   );
 };
 
-interface StickyFolderCardProps {
-  project: PortfolioProject;
-  idx: number;
-  total: number;
-  showFallback: boolean;
+interface GlassFolderFanProps {
+  projects: PortfolioProject[];
+  imgErrors: Record<string, boolean>;
   onImageError: (id: string) => void;
   onOpenProject: (project: PortfolioProject) => void;
 }
 
-const StickyFolderCard: React.FC<StickyFolderCardProps> = ({
-  project,
-  idx,
-  total,
-  showFallback,
+const FAN_LAYOUT = [
+  { x: -206, y: 26, rotate: -18, scale: 0.91, z: 12 },
+  { x: -104, y: 8, rotate: -9, scale: 0.96, z: 16 },
+  { x: 0, y: 0, rotate: 0, scale: 1, z: 22 },
+  { x: 104, y: 8, rotate: 9, scale: 0.96, z: 16 },
+  { x: 206, y: 26, rotate: 18, scale: 0.91, z: 12 },
+];
+
+const CARD_BADGE_COLORS = [
+  { bg: "#FF4820", ink: "#FFFDF7" },
+  { bg: "#C8F542", ink: "#111215" },
+  { bg: "#A9E6FF", ink: "#111215" },
+  { bg: "#1D4ED8", ink: "#FFFDF7" },
+  { bg: "#FFEBE4", ink: "#111215" },
+];
+
+const GlassFolderFanShowcase: React.FC<GlassFolderFanProps> = ({
+  projects,
+  imgErrors,
   onImageError,
   onOpenProject,
 }) => {
-  const num = String(idx + 1).padStart(2, "0");
-  const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
-  const cardRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState<number>(2);
+  const [isCompact, setIsCompact] = useState(false);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => setIsCompact(el.clientWidth < 680);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start 120px", "end 120px"],
+    target: stageRef,
+    offset: ["start 88%", "center 55%"],
   });
-  const targetScale = idx < total - 1 ? 1 - (total - 1 - idx) * 0.015 : 1;
-  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
-  const yShift = useTransform(scrollYProgress, [0, 1], [0, idx < total - 1 ? -10 : 0]);
+  const fanProgress = useSpring(scrollYProgress, {
+    stiffness: 115,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  const spread = useTransform(fanProgress, [0, 1], [0.32, 1]);
+  const [spreadFactor, setSpreadFactor] = useState(1);
+
+  useEffect(() => {
+    const unsub = spread.on("change", (v) => setSpreadFactor(v));
+    return () => unsub();
+  }, [spread]);
+
+  const activeCardIdx = hoveredIdx ?? focusedIdx;
+  const activeProject = projects[activeCardIdx] ?? projects[2];
 
   return (
     <div
-      ref={cardRef}
-      className="lg:sticky"
-      style={{
-        top: `${78 + idx * 18}px`,
-        zIndex: 10 + idx,
-      }}
+      ref={stageRef}
+      className="relative max-w-[960px] mx-auto pt-10 pb-4 mb-8 select-none"
     >
-      <motion.article
-        style={{ scale, y: yShift, transformOrigin: "top center" }}
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        onMouseEnter={() => playHover()}
-        className="group"
-      >
-        {/* Staggered Folder Tab matching light canvas */}
-        <div className={`flex ${theme.tabAlign}`}>
-          <div
-            className="inline-flex items-center gap-2 rounded-t-2xl border-t-2 border-x-2 border-[#0F0F0F] px-5 py-2 font-mono-ui text-[11px] font-bold tracking-wider uppercase"
-            style={{ backgroundColor: theme.shell, color: theme.tabText }}
-          >
-            <span aria-hidden="true">▤</span>
-            <span>PROJECT {num}</span>
-          </div>
+      {/* Ambient Atmosphere Soft Glow behind the Enlarged Folder */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[680px] h-[340px] rounded-full opacity-35 blur-3xl transition-colors duration-500"
+        style={{ backgroundColor: "var(--accent-primary)" }}
+      />
+
+      {/* Enlarged Stage Container matching Reference Image 2 + Site Palette */}
+      <div className="relative mx-auto w-full max-w-[540px] sm:max-w-[780px] h-[390px] sm:h-[485px] flex items-end justify-center">
+        {/* Back Folder Shell in crisp Studio Surface with hard tactile shadow */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-2 w-[350px] sm:w-[560px] h-[270px] sm:h-[345px] rounded-[34px] border-2 border-[#111215] dark:border-white/25 shadow-[10px_10px_0_#111215] dark:shadow-[10px_10px_0_var(--accent-highlight)] z-[5] transition-colors duration-300"
+          style={{ backgroundColor: "var(--accent-soft)" }}
+        />
+
+        {/* 5 Larger Fanned Project Cards */}
+        <div className="relative z-20 w-full h-full flex items-end justify-center pb-16 sm:pb-20">
+          {projects.slice(0, 5).map((project, idx) => {
+            const base = FAN_LAYOUT[idx] ?? FAN_LAYOUT[2];
+            const badge = CARD_BADGE_COLORS[idx % CARD_BADGE_COLORS.length];
+            const isElevated =
+              hoveredIdx === idx || (hoveredIdx === null && focusedIdx === idx);
+            const showFallback = !project.image || !!imgErrors[project.id];
+
+            const mobileScale = isCompact ? 0.54 : 1;
+            const tx = base.x * spreadFactor * mobileScale;
+            const rot = base.rotate * spreadFactor;
+            const ty =
+              base.y * spreadFactor +
+              (hoveredIdx === idx ? -54 : isElevated ? -24 : 0);
+
+            return (
+              <motion.button
+                key={project.id}
+                type="button"
+                onMouseEnter={() => {
+                  playHover();
+                  setHoveredIdx(idx);
+                }}
+                onMouseLeave={() => setHoveredIdx(null)}
+                onClick={() => onOpenProject(project)}
+                aria-label={`Open ${project.title} project`}
+                animate={{
+                  x: tx,
+                  y: ty,
+                  rotate: hoveredIdx === idx ? rot * 0.4 : rot,
+                  scale: hoveredIdx === idx ? 1.08 : base.scale,
+                }}
+                transition={{ type: "spring", stiffness: 280, damping: 22 }}
+                className="group absolute bottom-16 sm:bottom-20 w-[176px] sm:w-[244px] h-[238px] sm:h-[316px] rounded-[24px] overflow-hidden border-2 border-[#111215] dark:border-white/25 bg-[#16171C] shadow-[0_18px_36px_rgba(17,18,21,0.28)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                style={{
+                  zIndex: hoveredIdx === idx ? 45 : base.z,
+                  transformOrigin: "bottom center",
+                }}
+              >
+                {!showFallback ? (
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    referrerPolicy="no-referrer"
+                    onError={() => onImageError(project.id)}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <ArtworkSvg type={project.artType} accent={project.accent} />
+                )}
+
+                {/* Gradient Scrim & Studio Card Metadata */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111215]/92 via-[#111215]/20 to-black/25 p-3.5 sm:p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="rounded-lg border border-[#111215] px-2 py-0.5 font-mono-ui text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
+                      style={{ backgroundColor: badge.bg, color: badge.ink }}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+
+                    {project.play ? (
+                      <span
+                        className="w-7 h-7 rounded-full border border-[#111215] text-[#111215] flex items-center justify-center shadow"
+                        style={{ backgroundColor: "var(--accent-highlight)" }}
+                      >
+                        <Play className="w-3 h-3 fill-current ml-0.5" />
+                      </span>
+                    ) : (
+                      <span className="font-mono-ui text-[10px] text-white/85 tabular-nums">
+                        {project.year}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="font-display text-base sm:text-lg text-[#FFFDF7] leading-tight">
+                      {project.title}
+                    </div>
+                    <div className="font-mono-ui text-[9px] sm:text-[10px] text-white/75 truncate mt-0.5">
+                      {project.category}
+                    </div>
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })}
         </div>
 
-        {/* Vibrant Folder Body */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => onOpenProject(project)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onOpenProject(project);
-            }
-          }}
-          className="rounded-3xl border-2 border-[#0F0F0F] p-2.5 sm:p-3.5 transition-transform duration-200 hover:-translate-y-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F0F0F] shadow-[0_18px_40px_rgba(15,15,15,0.12)]"
-          style={{ backgroundColor: theme.shell }}
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-            {/* Left Ivory Info Sheet */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#FFFBF5] text-[#0F0F0F] p-6 sm:p-7 flex flex-col justify-between border border-[#0F0F0F]/15">
+        {/* Front Translucent Frosted Cream Glass Folder Pocket Matched to Studio Design & Colors */}
+        <div className="pointer-events-none absolute bottom-0 w-[372px] sm:w-[596px] h-[212px] sm:h-[262px] z-30">
+          {/* Stepped Top-Left Folder Tab Ear in Atmosphere Highlight */}
+          <div
+            className="w-[164px] sm:w-[218px] h-8 sm:h-9 rounded-t-[20px] border-t-2 border-x-2 border-[#111215] dark:border-white/25 px-4 flex items-center gap-2 transition-colors duration-300"
+            style={{
+              backgroundColor: "var(--accent-highlight)",
+            }}
+          >
+            <span className="font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#111215]">
+              ARCHIVE · 05 FILES
+            </span>
+          </div>
+
+          {/* Main Translucent Frosted Paper-Glass Pocket Body */}
+          <div className="pointer-events-auto relative -mt-[2px] w-full h-[182px] sm:h-[228px] rounded-b-[32px] rounded-tr-[32px] bg-[#FFFDF7]/85 dark:bg-[#171A23]/88 backdrop-blur-xl border-2 border-[#111215] dark:border-white/25 p-5 sm:p-8 flex flex-col justify-between shadow-[0_24px_50px_rgba(17,18,21,0.24)] overflow-hidden transition-colors duration-200">
+            {/* Specular Glass Highlight Top Edge */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/70 dark:bg-white/20"
+            />
+
+            {/* Top Info Strip inside Pocket */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.12em] text-[#827C78]">
-                  <span>YEAR</span>
-                  <span className="font-bold text-[#0F0F0F] tabular-nums">
-                    {project.year}
-                  </span>
+                <div className="font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#5A5D66] dark:text-[#A4A8B4]">
+                  {activeProject.category} · {activeProject.year}
                 </div>
-                <div className="text-xs text-[#6E6767] mt-1 pb-3 border-b border-[#0F0F0F]/10">
-                  {project.category} · {project.filterGroup}
-                </div>
-
-                <h3 className="font-display text-2xl sm:text-[28px] uppercase tracking-[-0.02em] text-[#0F0F0F] mt-4">
-                  {project.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#6E6767] leading-relaxed mt-2">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <span
-                    className="rounded-lg border border-[#0F0F0F]/20 px-2.5 py-1 font-mono-ui text-[11px] font-semibold text-[#0F0F0F] tabular-nums"
-                    style={{ backgroundColor: theme.pillA }}
-                  >
-                    {project.deliverables.length} deliverables
-                  </span>
-                  <span
-                    className="rounded-lg border border-[#0F0F0F]/20 px-2.5 py-1 font-mono-ui text-[11px] font-semibold text-[#0F0F0F]"
-                    style={{ backgroundColor: theme.pillB }}
-                  >
-                    {project.duration || project.year}
-                  </span>
+                <div className="font-display text-lg sm:text-2xl text-[#111215] dark:text-[#FAF8F4] tracking-tight mt-0.5">
+                  {activeProject.title}
                 </div>
               </div>
 
-              <div className="mt-6 pt-2">
-                <span className="inline-flex items-center gap-2.5 rounded-full bg-[#0F0F0F] group-hover:bg-[#FF4D9D] text-[#FFFBF5] px-4 py-2 text-xs font-semibold transition-colors">
-                  <span>View project</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+              <button
+                type="button"
+                onClick={() => onOpenProject(activeProject)}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#111215] px-3.5 py-1.5 font-mono-ui text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#111215] shadow-[2px_2px_0_#111215] hover:-translate-y-0.5 transition-all cursor-pointer"
+                style={{ backgroundColor: "var(--accent-highlight)" }}
+              >
+                <span>Open Case Study</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Bottom Studio Bar + Interactive Card Focus Dots */}
+            <div className="flex items-center justify-between gap-4 pt-3.5 border-t border-[#111215]/14 dark:border-white/14">
+              <div className="flex items-center gap-2.5 text-[#111215] dark:text-[#FAF8F4]">
+                <span
+                  className="w-6 h-6 rounded-full border border-[#111215] flex items-center justify-center text-[11px] font-bold transition-colors duration-300"
+                  style={{
+                    backgroundColor: "var(--accent-primary)",
+                    color: "var(--accent-on-primary)",
+                  }}
+                >
+                  &gt;
+                </span>
+                <span className="font-display text-sm sm:text-base tracking-tight">
+                  spikey.studio
                 </span>
               </div>
-            </div>
 
-            {/* Right Full-Bleed Artwork Window */}
-            <div className="lg:col-span-7 relative min-h-[240px] sm:min-h-[290px] rounded-2xl overflow-hidden bg-[#141414] border border-[#0F0F0F]/20">
-              {!showFallback ? (
-                <img
-                  src={project.image}
-                  alt={`${project.title} — ${project.subtitle}`}
-                  referrerPolicy="no-referrer"
-                  onError={() => onImageError(project.id)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              ) : (
-                <ArtworkSvg type={project.artType} accent={project.accent} />
-              )}
-
-              <div className="absolute top-3 right-3 rounded-full bg-[#0F0F0F]/85 backdrop-blur-sm border border-white/15 px-3 py-1 font-mono-ui text-[10px] text-[#FFFBF5]">
-                ✳ ARTWORK
+              <div className="flex items-center gap-1.5 rounded-full bg-[#111215] border border-[#111215] dark:border-white/20 px-3 py-1.5">
+                {projects.slice(0, 5).map((p, idx) => {
+                  const selected = activeCardIdx === idx;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setFocusedIdx(idx);
+                        setHoveredIdx(null);
+                      }}
+                      aria-label={`Focus ${p.title}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        selected ? "w-6" : "w-2 bg-white/40 hover:bg-white/75"
+                      }`}
+                      style={
+                        selected
+                          ? { backgroundColor: "var(--accent-highlight)" }
+                          : undefined
+                      }
+                    />
+                  );
+                })}
               </div>
-
-              {project.play && (
-                <div className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#DDF35B] border border-[#0F0F0F] text-[#0F0F0F] flex items-center justify-center shadow-lg">
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
-                </div>
-              )}
             </div>
           </div>
         </div>
-      </motion.article>
+      </div>
+
+      <p className="text-center font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#5A5D66] dark:text-[#A4A8B4] mt-6">
+        Hover or click any fanned card to inspect · Open full case study inside
+      </p>
     </div>
   );
 };
@@ -250,119 +372,128 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
   onViewAll,
 }) => {
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const statsRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: statsProgress } = useScroll({
+    target: statsRef,
+    offset: ["start 92%", "center 60%"],
+  });
+  const statsY = useTransform(statsProgress, [0, 1], [18, 0]);
 
   return (
-    <>
-      {/* Selected Work Section matching White/Studio-Dots Canvas — overflow-x-clip keeps position:sticky intact */}
-      <section
-        id="featured-work"
-        className="w-full bg-studio-dots text-[#0F0F0F] py-16 lg:py-24 border-t border-[#0F0F0F]/8 overflow-x-clip"
-        aria-label="Selected Work"
-      >
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-12">
-          {/* Top Index Micro Header */}
-          <div className="flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#827C78] pb-6 border-b border-[#0F0F0F]/10">
-            <span>SPIKEY.STUDIO / SELECTED FILES</span>
-            <span>2026</span>
+    <section
+      id="featured-work"
+      className="w-full bg-studio-dots text-[#111215] dark:text-[#FAF8F4] py-16 lg:py-24 overflow-x-clip"
+      aria-label="Selected Work"
+    >
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Top Index Micro Header */}
+        <div className="flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#5A5D66] dark:text-[#A4A8B4] pb-6 border-b border-[#111215]/10 dark:border-white/12">
+          <span>SPIKEY.STUDIO / SELECTED FILES</span>
+          <span>2026</span>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 mb-4"
+        >
+          <div className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#5A5D66] dark:text-[#A4A8B4] flex items-center gap-2">
+            <span style={{ color: "var(--accent-primary)" }} aria-hidden="true">
+              ✳
+            </span>
+            <span>SELECTED WORK</span>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 mb-12"
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] tracking-[-0.03em] leading-[1.04] text-[#111215] dark:text-[#FAF8F4] mt-3">
+            Work that feels
+            <br />
+            <span
+              className="inline-block px-3.5 py-0.5 rounded-2xl border-2 border-[#111215] dark:border-white/25 text-[#111215] shadow-[4px_4px_0_#111215] dark:shadow-[4px_4px_0_var(--accent-primary)] mt-1 transition-colors duration-300"
+              style={{ backgroundColor: "var(--accent-highlight)" }}
+            >
+              different.
+            </span>
+          </h2>
+        </motion.div>
+
+        {/* Enlarged Frosted Studio Folder Fan Showcase */}
+        <GlassFolderFanShowcase
+          projects={FEATURED_PROJECTS}
+          imgErrors={imgErrors}
+          onImageError={(id) => setImgErrors((prev) => ({ ...prev, [id]: true }))}
+          onOpenProject={onOpenProject}
+        />
+
+        {/* View all projects button */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.45 }}
+          className="mt-8 flex justify-center relative z-30"
+        >
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="inline-flex items-center gap-3 rounded-full bg-[#111215] dark:bg-[#FFFDF7] hover:bg-[#1E2025] dark:hover:bg-[#C8F542] text-[#FFFDF7] dark:text-[#111215] pl-6 pr-2.5 py-2.5 text-xs sm:text-sm font-semibold shadow-[0_10px_24px_rgba(17,18,21,0.16)] transition-all hover:-translate-y-0.5 cursor-pointer"
           >
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0F0F0F]/15 bg-white px-3 py-1 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#0F0F0F]">
-              <span className="text-[#FF4D9D]" aria-hidden="true">
-                ✳
-              </span>
-              <span>SELECTED WORK</span>
-            </div>
+            <span>View all projects</span>
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[#111215]"
+              style={{ backgroundColor: "var(--accent-highlight)" }}
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </motion.div>
 
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] tracking-[-0.03em] leading-[1.04] text-[#0F0F0F] mt-4">
-              Work that feels
-              <br />
-              <span className="inline-block bg-[#DDF35B] px-3 py-0.5 rounded-xl border-2 border-[#0F0F0F] shadow-[3px_3px_0_#0F0F0F] mt-1">
-                different.
-              </span>
-            </h2>
-          </motion.div>
+        {/* PROJECT STATS Row */}
+        <motion.div
+          ref={statsRef}
+          style={{ y: statsY }}
+          className="mt-16 pt-12 border-t border-[#111215]/10 dark:border-white/12"
+        >
+          <div className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#5A5D66] dark:text-[#A4A8B4] flex items-center gap-2">
+            <span style={{ color: "var(--accent-primary)" }} aria-hidden="true">
+              ✳
+            </span>
+            <span>PROJECT STATS</span>
+          </div>
+          <p className="text-sm text-[#5A5D66] dark:text-[#A4A8B4] mt-2.5">
+            Thoughtful design, tactile systems and work built to ship cleanly.
+          </p>
 
-          {/* Sticky Stacked Vibrant Folder-Tab Project Cards */}
-          <div className="space-y-8 lg:space-y-14 pb-6 lg:pb-10">
-            {FEATURED_PROJECTS.map((project, idx) => (
-              <StickyFolderCard
-                key={project.id}
-                project={project}
-                idx={idx}
-                total={FEATURED_PROJECTS.length}
-                showFallback={!project.image || !!imgErrors[project.id]}
-                onImageError={(id) => setImgErrors((prev) => ({ ...prev, [id]: true }))}
-                onOpenProject={onOpenProject}
-              />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-7">
+            {PROJECT_STATS.map((stat, idx) => (
+              <motion.div
+                key={stat.title}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="rounded-2xl border border-[#111215]/14 dark:border-white/15 bg-white dark:bg-[#171A23] p-6 shadow-[0_10px_28px_rgba(17,18,21,0.04)] transition-colors duration-200"
+              >
+                <AnimatedStatNumber
+                  target={stat.target}
+                  suffix={stat.suffix}
+                  color={stat.color}
+                  textColor={stat.textColor}
+                />
+                <div className="text-sm font-semibold text-[#111215] dark:text-[#FAF8F4] mt-4">
+                  {stat.title}
+                </div>
+                <div className="text-xs text-[#5A5D66] dark:text-[#A4A8B4] mt-1">{stat.sub}</div>
+              </motion.div>
             ))}
           </div>
-
-          {/* View all projects button */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.45 }}
-            className="mt-10 flex justify-center relative z-30"
-          >
-            <button
-              type="button"
-              onClick={onViewAll}
-              className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#0F0F0F] bg-white hover:bg-[#DDF35B] text-[#0F0F0F] px-6 py-3 text-xs sm:text-sm font-semibold shadow-[4px_4px_0_#0F0F0F] transition-colors cursor-pointer"
-            >
-              <span>View all projects</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-
-          {/* PROJECT STATS Row */}
-          <div className="mt-16 pt-12 border-t border-[#0F0F0F]/10">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0F0F0F]/15 bg-white px-3 py-1 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#0F0F0F]">
-              <span className="text-[#FF4D9D]" aria-hidden="true">
-                ✳
-              </span>
-              <span>PROJECT STATS</span>
-            </div>
-            <p className="text-sm text-[#6E6767] mt-3">
-              Thoughtful design, flexible systems and work built to go live.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-7">
-              {PROJECT_STATS.map((stat, idx) => (
-                <motion.div
-                  key={stat.title}
-                  initial={{ opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="rounded-2xl border-2 border-[#0F0F0F]/18 bg-white p-6 shadow-xs"
-                >
-                  <AnimatedStatNumber
-                    target={stat.target}
-                    suffix={stat.suffix}
-                    color={stat.color}
-                  />
-                  <div className="text-sm font-semibold text-[#0F0F0F] mt-4">
-                    {stat.title}
-                  </div>
-                  <div className="text-xs text-[#6E6767] mt-1">{stat.sub}</div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+        </motion.div>
+      </div>
+    </section>
   );
 };

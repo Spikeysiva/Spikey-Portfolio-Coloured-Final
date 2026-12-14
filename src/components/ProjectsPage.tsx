@@ -34,20 +34,20 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     <div className="w-full bg-studio-dots">
       <section className="py-12 pb-16">
         <div className="max-w-[1220px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="mb-10 pb-8 border-b border-[#0F0F0F]/12">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0F0F0F]/15 bg-white px-3 py-1 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#0F0F0F]">
-              <span className="text-[#FF4D9D]" aria-hidden="true">
+          <div className="mb-10 pb-8 border-b border-[#111215]/12 dark:border-white/12">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#111215]/15 dark:border-white/18 bg-white dark:bg-[#171A23] px-3 py-1 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#111215] dark:text-[#FAF8F4]">
+              <span className="text-[#FF4820]" aria-hidden="true">
                 ✳
               </span>
               <span>SELECTED WORK · PROJECT ARCHIVE</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-6xl text-[#0F0F0F] mt-4 tracking-[-0.03em] leading-[0.98]">
+            <h1 className="font-display text-4xl sm:text-6xl text-[#111215] dark:text-[#FAF8F4] mt-4 tracking-[-0.03em] leading-[0.98]">
               Made with{" "}
-              <span className="inline-block bg-[#FFC9E2] px-3 py-0.5 rounded-xl border-2 border-[#0F0F0F]">
+              <span className="inline-block bg-[#FFEBE4] text-[#111215] px-3 py-0.5 rounded-xl border-2 border-[#111215] dark:border-white/25">
                 curiosity.
               </span>
             </h1>
-            <p className="text-sm sm:text-base text-[#6E6767] mt-4 max-w-[56ch]">
+            <p className="text-sm sm:text-base text-[#6E6767] dark:text-[#A4A8B4] mt-4 max-w-[56ch]">
               A curated collection of brand identities, motion graphics, packaging systems, and
               design-engineered web builds.
             </p>
@@ -66,8 +66,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                     aria-pressed={active}
                     className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                       active
-                        ? "bg-[#0F0F0F] text-[#DDF35B] border-[#0F0F0F]"
-                        : "bg-white text-[#6E6767] border-[#0F0F0F]/15 hover:border-[#0F0F0F] hover:text-[#0F0F0F]"
+                        ? "bg-[#111215] dark:bg-[#C8F542] text-[#C8F542] dark:text-[#111215] border-[#111215] dark:border-[#C8F542]"
+                        : "bg-white dark:bg-[#171A23] text-[#6E6767] dark:text-[#A4A8B4] border-[#111215]/15 dark:border-white/15 hover:border-[#111215] dark:hover:border-white/40 hover:text-[#111215] dark:hover:text-[#FAF8F4]"
                     }`}
                   >
                     {group}
@@ -77,7 +77,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               })}
             </div>
 
-            <div className="font-mono-ui text-xs text-[#6E6767] tabular-nums">
+            <div className="font-mono-ui text-xs text-[#6E6767] dark:text-[#A4A8B4] tabular-nums">
               Showing {filteredProjects.length}{" "}
               {filteredProjects.length === 1 ? "project" : "projects"}
               {filter !== "All" ? ` · ${filter}` : ""}
@@ -94,9 +94,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                   type="button"
                   onMouseEnter={() => playHover()}
                   onClick={() => onOpenProject(project)}
-                  className="group text-left rounded-3xl overflow-hidden border-2 border-[#0F0F0F] bg-white shadow-[5px_5px_0_#0F0F0F] hover:shadow-[8px_8px_0_#FF4D9D] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D9D]"
+                  className="group text-left rounded-3xl overflow-hidden border-2 border-[#111215] dark:border-white/20 bg-white dark:bg-[#171A23] shadow-[5px_5px_0_#111215] dark:shadow-[5px_5px_0_rgba(200,245,66,0.3)] hover:shadow-[8px_8px_0_#FF4820] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4820]"
                 >
-                  <div className="relative h-52 w-full overflow-hidden bg-[#0F0F0F] border-b-2 border-[#0F0F0F]">
+                  <div className="relative h-52 w-full overflow-hidden bg-[#111215] border-b-2 border-[#111215] dark:border-white/15">
                     {!showFallback ? (
                       <img
                         src={project.image}
@@ -112,7 +112,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                     )}
 
                     {project.play && (
-                      <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#DDF35B] border border-[#0F0F0F] text-[#0F0F0F] flex items-center justify-center shadow">
+                      <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#C8F542] border border-[#111215] text-[#111215] flex items-center justify-center shadow">
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                       </span>
                     )}
@@ -120,8 +120,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="font-mono-ui text-[11px] text-[#6E6767] flex items-center gap-1.5">
-                        <span className="font-bold text-[#0F0F0F] tabular-nums">
+                      <div className="font-mono-ui text-[11px] text-[#6E6767] dark:text-[#A4A8B4] flex items-center gap-1.5">
+                        <span className="font-bold text-[#111215] dark:text-[#FAF8F4] tabular-nums">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -129,17 +129,17 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{project.year}</span>
                       </div>
-                      <h2 className="font-display text-xl text-[#0F0F0F] group-hover:text-[#FF4D9D] transition-colors mt-2">
+                      <h2 className="font-display text-xl text-[#111215] dark:text-[#FAF8F4] group-hover:text-[#FF4820] transition-colors mt-2">
                         {project.title}
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#6E6767] mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#6E6767] dark:text-[#A4A8B4] mt-1.5 line-clamp-2 leading-relaxed">
                         {project.description}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between mt-5 pt-3 border-t border-[#0F0F0F]/10 text-xs text-[#6E6767]">
+                    <div className="flex items-center justify-between mt-5 pt-3 border-t border-[#111215]/10 dark:border-white/10 text-xs text-[#6E6767] dark:text-[#A4A8B4]">
                       <span>{project.tags.slice(0, 2).join(" · ")}</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#0F0F0F] group-hover:text-[#FF4D9D]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#111215] dark:text-[#FAF8F4] group-hover:text-[#FF4820]">
                         View project
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </span>

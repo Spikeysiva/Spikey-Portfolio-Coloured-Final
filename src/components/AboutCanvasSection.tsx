@@ -7,9 +7,9 @@ interface AboutCanvasSectionProps {
 }
 
 const ACCENT_PRESETS = [
-  { name: "Lime", hex: "#DDF35B", ink: "#0F0F0F" },
-  { name: "Pink", hex: "#FF4D9D", ink: "#FFFFFF" },
-  { name: "Cyan", hex: "#A9E6FF", ink: "#0F0F0F" },
+  { name: "Acid Lime", hex: "#C8F542", ink: "#111215" },
+  { name: "Solar Flare", hex: "#FF4820", ink: "#FFFFFF" },
+  { name: "Ultramarine", hex: "#1D4ED8", ink: "#FFFFFF" },
 ] as const;
 
 const SIZE_OPTIONS = [
@@ -21,9 +21,9 @@ const SIZE_OPTIONS = [
 const TOOLKIT_PILLS = [
   {
     symbol: "✳",
-    label: "Brand Identity",
-    bg: "#DDF35B",
-    ink: "#0F0F0F",
+    label: "Logo & Brand ID",
+    bg: "#C8F542",
+    ink: "#111215",
     startX: 36,
     endRotate: -2,
     endY: 4,
@@ -32,24 +32,24 @@ const TOOLKIT_PILLS = [
     symbol: "◎",
     label: "Packaging & Print",
     bg: "#A9E6FF",
-    ink: "#0F0F0F",
+    ink: "#111215",
     startX: 12,
     endRotate: 1,
     endY: -3,
   },
   {
     symbol: "✦",
-    label: "Motion Design",
-    bg: "#FFC9E2",
-    ink: "#0F0F0F",
+    label: "Video & 2D Motion",
+    bg: "#FFEBE4",
+    ink: "#111215",
     startX: -12,
     endRotate: -1,
     endY: -3,
   },
   {
     symbol: "◆",
-    label: "Video & Code",
-    bg: "#FF4D9D",
+    label: "Product & Illustration",
+    bg: "#FF4820",
     ink: "#FFFFFF",
     startX: -36,
     endRotate: 2,
@@ -110,14 +110,14 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0F0F0F]/15 bg-white px-3 py-1 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#0F0F0F]">
-              <span className="text-[#FF4D9D]" aria-hidden="true">
+            <div className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#5A5D66] dark:text-[#A4A8B4] flex items-center gap-2">
+              <span style={{ color: "var(--accent-primary)" }} aria-hidden="true">
                 ✳
               </span>
               <span>ABOUT ME</span>
             </div>
 
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] text-[#0F0F0F] tracking-[-0.04em] leading-[1.04] mt-4">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] text-[#111215] dark:text-[#FAF8F4] tracking-[-0.04em] leading-[1.04] mt-3">
               A little curiosity.
               <br />
               A lot of{" "}
@@ -126,16 +126,19 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
                 whileInView={{ scale: 1, rotate: 0 }}
                 viewport={{ once: true, amount: 0.5 }}
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.12 }}
-                className="relative inline-block bg-[#DDF35B] px-3 py-0.5 rounded-xl border-2 border-[#0F0F0F] shadow-[3px_3px_0_#0F0F0F]"
+                className="relative inline-block px-3 py-0.5 rounded-xl border-2 border-[#111215] dark:border-white/25 text-[#111215] shadow-[3px_3px_0_#111215] dark:shadow-[3px_3px_0_var(--accent-primary)] transition-colors duration-300"
+                style={{ backgroundColor: "var(--accent-highlight)" }}
               >
                 personality.
-                <span aria-hidden="true" className="hidden sm:block absolute -top-1.5 -left-1.5 w-2.5 h-2.5 bg-white border border-[#0F0F0F]" />
-                <span aria-hidden="true" className="hidden sm:block absolute -top-1.5 -right-1.5 w-2.5 h-2.5 bg-white border border-[#0F0F0F]" />
-                <span aria-hidden="true" className="hidden sm:block absolute -bottom-1.5 -left-1.5 w-2.5 h-2.5 bg-white border border-[#0F0F0F]" />
-                <span aria-hidden="true" className="hidden sm:block absolute -bottom-1.5 -right-1.5 w-2.5 h-2.5 bg-white border border-[#0F0F0F]" />
+                <span aria-hidden="true" className="hidden sm:block absolute -top-1.5 -left-1.5 w-2.5 h-2.5 bg-white border border-[#111215]" />
+                <span aria-hidden="true" className="hidden sm:block absolute -top-1.5 -right-1.5 w-2.5 h-2.5 bg-white border border-[#111215]" />
+                <span aria-hidden="true" className="hidden sm:block absolute -bottom-1.5 -left-1.5 w-2.5 h-2.5 bg-white border border-[#111215]" />
+                <span aria-hidden="true" className="hidden sm:block absolute -bottom-1.5 -right-1.5 w-2.5 h-2.5 bg-white border border-[#111215]" />
               </motion.span>
             </h2>
-            <p className="mt-3 text-xs text-[#6E6767]">Scroll to bring the design to life</p>
+            <p className="mt-3 text-xs text-[#5A5D66] dark:text-[#A4A8B4]">
+              Scroll to bring the design to life
+            </p>
           </motion.div>
 
           {/* Dark Type Inspector Card matching video 00:08 */}
@@ -213,15 +216,15 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
         {/* Full-Width about.figjam Personal Canvas animated by scroll */}
         <motion.div
           style={{ scale: canvasScale, y: canvasY }}
-          className="rounded-3xl border border-[#0F0F0F]/20 bg-white p-6 sm:p-10 shadow-[0_12px_36px_rgba(15,15,15,0.05)] relative overflow-hidden"
+          className="rounded-3xl border border-[#0F0F0F]/20 dark:border-white/15 bg-white dark:bg-[#161821] p-6 sm:p-10 shadow-[0_12px_36px_rgba(15,15,15,0.05)] relative overflow-hidden transition-colors duration-200"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#0F0F0F]/10 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#827C78]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#0F0F0F]/10 dark:border-white/12 font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#827C78] dark:text-[#A4A8B4]">
             <span>about.figjam</span>
             <span>PERSONAL CANVAS · 01 / 01</span>
           </div>
 
           <div className="text-center pt-6">
-            <div className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#827C78] mb-4">
+            <div className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-[#827C78] dark:text-[#A4A8B4] mb-4">
               MY DESIGN TOOLKIT
             </div>
 
@@ -250,24 +253,24 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
             {/* Central Dashed/Outlined Speech Canvas */}
             <motion.div
               style={{ scale: bubbleScale }}
-              className="relative max-w-[780px] mx-auto rounded-[32px] border border-dashed border-[#0F0F0F]/25 bg-[#FFFBF5] px-6 py-10 sm:px-12 sm:py-12"
+              className="relative max-w-[780px] mx-auto rounded-[32px] border border-dashed border-[#0F0F0F]/25 dark:border-white/20 bg-[#FFFBF5] dark:bg-[#1E212D] px-6 py-10 sm:px-12 sm:py-12 transition-colors duration-200"
             >
               {/* Side floating micro sticky tags */}
               <motion.span
                 style={{ x: leftTagX, opacity: tagOpacity }}
-                className="hidden md:inline-block absolute -left-6 top-8 rotate-[-4deg] rounded-lg border border-[#0F0F0F] bg-[#FFC9E2] px-2.5 py-1 font-mono-ui text-[9px] font-bold text-[#0F0F0F]"
+                className="hidden md:inline-block absolute -left-6 top-8 rotate-[-4deg] rounded-lg border border-[#111215] bg-[#FFEBE4] px-2.5 py-1 font-mono-ui text-[9px] font-bold text-[#111215]"
               >
                 IDEA → EXPERIENCE
               </motion.span>
               <motion.span
                 style={{ x: rightTagX, opacity: tagOpacity }}
-                className="hidden md:inline-block absolute -right-5 bottom-8 rotate-[3deg] rounded-lg border border-[#0F0F0F] bg-[#DDF35B] px-2.5 py-1 font-mono-ui text-[9px] font-bold text-[#0F0F0F]"
+                className="hidden md:inline-block absolute -right-5 bottom-8 rotate-[3deg] rounded-lg border border-[#111215] bg-[#C8F542] px-2.5 py-1 font-mono-ui text-[9px] font-bold text-[#111215]"
               >
                 ✳ MAKE IT HUMAN
               </motion.span>
 
               <p
-                className={`font-display ${activeSize.cls} leading-[1.12] tracking-[-0.03em] text-[#0F0F0F] text-balance`}
+                className={`font-display ${activeSize.cls} leading-[1.12] tracking-[-0.03em] text-[#0F0F0F] dark:text-[#FAF8F4] text-balance`}
               >
                 I&apos;m Spikey. I turn complex ideas into digital experiences that{" "}
                 <motion.span
@@ -286,9 +289,9 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
             </motion.div>
           </div>
 
-          <div className="mt-8 pt-4 border-t border-[#0F0F0F]/10 flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#827C78]">
+          <div className="mt-8 pt-4 border-t border-[#0F0F0F]/10 dark:border-white/12 flex items-center justify-between font-mono-ui text-[10px] uppercase tracking-[0.14em] text-[#827C78] dark:text-[#A4A8B4]">
             <span>COMPOSITION READY</span>
-            <span className="text-[#0F0F0F] font-semibold tabular-nums">
+            <span className="text-[#0F0F0F] dark:text-[#FAF8F4] font-semibold tabular-nums">
               {compositionPct}%
             </span>
           </div>
@@ -305,10 +308,13 @@ export const AboutCanvasSection: React.FC<AboutCanvasSectionProps> = ({ onGoAbou
           <button
             type="button"
             onClick={onGoAbout}
-            className="group inline-flex items-center gap-3 rounded-full border border-[#0F0F0F]/25 bg-white hover:bg-[#DDF35B] hover:border-[#0F0F0F] pl-5 pr-2 py-2 text-sm font-semibold text-[#0F0F0F] transition-all cursor-pointer"
+            className="group inline-flex items-center gap-3 rounded-full bg-[#111215] dark:bg-[#FFFDF7] hover:bg-[#1E2026] dark:hover:bg-[#C8F542] pl-5 pr-2 py-2 text-xs sm:text-sm font-semibold text-white dark:text-[#111215] shadow-[0_10px_24px_rgba(17,18,21,0.14)] transition-all cursor-pointer"
           >
             <span>More about me</span>
-            <span className="w-7 h-7 rounded-full bg-[#0F0F0F] text-white flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+            <span
+              className="w-7 h-7 rounded-full text-[#111215] flex items-center justify-center transition-transform group-hover:translate-x-0.5"
+              style={{ backgroundColor: "var(--accent-highlight)" }}
+            >
               <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </button>

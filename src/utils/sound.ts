@@ -115,3 +115,28 @@ export function playFlip(): void {
   osc.start(now);
   osc.stop(now + 0.12);
 }
+
+export function playToneSwitch(): void {
+  if (!soundEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  [523.25, 659.25].forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = now + idx * 0.045;
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.028, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.15);
+  });
+}
